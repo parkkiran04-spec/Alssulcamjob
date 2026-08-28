@@ -3,6 +3,72 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* 다크 히어로(글래스모피즘) 영역 */
+  --hero-bg-1: #0b1220;
+  --hero-bg-2: #131b2e;
+  --hero-bg-3: #1b2942;
+  --hero-accent: #5b8def;
+  --hero-accent-2: #22d3ee;
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-text: #f5f7fa;
+  --glass-muted: rgba(245, 247, 250, 0.68);
+
+  /* 라이트 콘텐츠 영역(/events, /events/favorites 등) */
+  --events-bg: #f6f8fc;
+  --events-surface: #ffffff;
+  --events-text: #14213d;
+  --events-muted: #5b6478;
+  --events-border: #e3e7f0;
+
+  /* 테마마다 바뀌는 모서리 둥글기 / 제목 폰트 / 카드 테두리 두께 */
+  --radius-lg: 28px;
+  --radius-md: 20px;
+  --radius-sm: 12px;
+  --font-display: var(--font-sans);
+  --card-border-width: 1px;
+
+  /* hero-surface 배경의 은은한 색 얼룩(glow) 전용 색 — 보통 hero-accent를 그대로
+     쓰지만, 테마에 따라(예: "잘 보이게") 아예 끄고 싶을 때만 따로 값을 준다. */
+  --hero-glow-1: var(--hero-accent);
+  --hero-glow-2: var(--hero-accent-2);
+
+  /* ================= 점심 룰렛(돌림판) 전용 색 — 테마마다 다르게 =================
+     조각 3색 + 테두리(rim)/판(ring) 색을 테마별로 따로 정의해서, UI 테마를 바꾸면
+     룰렛 디자인도 함께 바뀌게 한다. */
+  --wheel-slice-1: #1b2942; /* 남색 */
+  --wheel-slice-1-text: #f5f7fa;
+  --wheel-slice-2: #f3c348; /* 금색 */
+  --wheel-slice-2-text: #1b2942;
+  --wheel-slice-3: #5b8def; /* 파랑 */
+  --wheel-slice-3-text: #f5f7fa;
+
+  --wheel-rim: #f3c348; /* 테두리·포인터·START 버튼 */
+  --wheel-rim-soft: #f7d774;
+  --wheel-rim-ink: #1b2942; /* rim 위에 올라가는 글자색 */
+  --wheel-rim-dark: #92661c; /* 결과 이름 등 밝은 배경 위 텍스트 */
+  --wheel-ring: #1b2942; /* 원판 바깥 링 / 카테고리 배지 */
+  --wheel-ring-text: #f5f7fa;
+  --wheel-hover: #5b8def; /* 보조 버튼 hover 테두리 */
+  --wheel-glow: rgba(247, 215, 116, 0.7);
+  --wheel-tag-bg: rgba(243, 195, 72, 0.2);
+  --wheel-badge-inset: rgba(243, 195, 72, 0.2);
+  --wheel-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 16px 32px -18px rgba(15, 23, 42, 0.35);
+
+  /* ================= 테마마다 "질감"이 달라지는 값들 =================
+     같은 카드/칩 컴포넌트라도 테마에 따라 유리질감(블러)·그림자 종류(부드러운
+     그림자 vs 픽셀게임 특유의 딱딱한 오프셋 그림자)·모서리 각도가 완전히
+     달라지도록, 색상 토큰과 별개로 "질감" 토큰을 둔다. */
+  --card-blur: 16px; /* .glass-card/.glass-pill의 backdrop-filter 블러 양 */
+  --card-shadow: none; /* .glass-card 등에 얹는 그림자 */
+  --chip-radius: 999px; /* 카테고리 배지·필터 칩의 모서리(999px=완전 알약) */
+  --chip-border-width: 1px;
+  --chip-border-color: rgba(255, 255, 255, 0.5); /* 색이 있는 배지 위에 얹는 얇은 테두리 */
+  --chip-shadow: none;
+  --outline-ink: var(--events-text); /* 픽셀/볼드 테마의 "굵은 잉크선" 테두리·그림자 색 */
 }
 
 @theme inline {
@@ -12,15 +78,316 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* 반투명 세로줄 + 방사형 글로우 + 선형 그라데이션을 겹친 다크 히어로 배경 */
+.hero-surface {
+  position: relative;
+  background:
+    radial-gradient(circle at 18% -10%, color-mix(in srgb, var(--hero-glow-1) 38%, transparent), transparent 55%),
+    radial-gradient(circle at 92% 15%, color-mix(in srgb, var(--hero-glow-2) 28%, transparent), transparent 50%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 64px
+    ),
+    linear-gradient(160deg, var(--hero-bg-1) 0%, var(--hero-bg-2) 55%, var(--hero-bg-3) 100%);
+  color: var(--glass-text);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  border: var(--card-border-width) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  box-shadow: var(--card-shadow);
+  color: var(--glass-text);
+}
+
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  color: var(--glass-text);
+}
+
+/* 페이지 제목 등 "테마의 개성"이 드러나는 자리에만 붙이는 폰트 유틸리티 */
+.themedHeading {
+  font-family: var(--font-display);
+}
+
+/* 카테고리 배지·필터 칩처럼 "작은 아이콘형 요소"에 붙이는 테마 질감 유틸리티.
+   배경색은 각 카테고리 고유 색(기능적 색상)이라 그대로 두고, 모양·테두리·
+   그림자만 테마에 맞춰 바꾼다(둥근 알약 ↔ 각진 픽셀 블록 ↔ 그림자만 있는 배지). */
+/* border-color는 일부러 안 넣는다 — CategoryFilter처럼 활성/비활성 상태별로
+   테두리 색을 직접 지정하는 곳도 있어서, 구조(모서리·두께·그림자)만 여기서
+   맞추고 색은 각자 인라인 스타일/유틸리티 클래스로 정하게 한다. */
+.themedChip {
+  border-radius: var(--chip-radius);
+  border-width: var(--chip-border-width);
+  border-style: solid;
+  box-shadow: var(--chip-shadow);
+}
+
+/* ================= 테마: 도트 · 픽셀 게임 =================
+   파스텔 핑크 → 옐로우 → 스카이블루 그라데이션 배경(밝은 톤)이라, 유리 카드
+   글자색도 밝은 배경에 맞게 진한 톤으로 바꿔준다. */
+:root[data-theme="pixel"] {
+  --hero-bg-1: #ffd6e8; /* 파스텔 핑크 */
+  --hero-bg-2: #fff3b0; /* 파스텔 옐로우 */
+  --hero-bg-3: #bae6fd; /* 파스텔 스카이블루 */
+  --hero-accent: #ff6fa5;
+  --hero-accent-2: #ffd23f;
+
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 111, 165, 0.35);
+  --glass-text: #3a2647;
+  --glass-muted: rgba(58, 38, 71, 0.68);
+
+  --events-bg: #fdf0e7;
+  --events-surface: #fff8ec;
+  --events-text: #4a2e2e;
+  --events-muted: #a97c7c;
+  --events-border: #f2c6c6;
+
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+  --font-display: var(--font-pixel);
+  --card-border-width: 2px;
+
+  --wheel-slice-1: #ff6fa5;
+  --wheel-slice-1-text: #ffffff;
+  --wheel-slice-2: #ffd23f;
+  --wheel-slice-2-text: #4a2e2e;
+  --wheel-slice-3: #4fc3e8;
+  --wheel-slice-3-text: #ffffff;
+  --wheel-rim: #ffd23f;
+  --wheel-rim-soft: #ffe58a;
+  --wheel-rim-ink: #4a2e2e;
+  --wheel-rim-dark: #b8860b;
+  --wheel-ring: #ff6fa5;
+  --wheel-ring-text: #ffffff;
+  --wheel-hover: #4fc3e8;
+  --wheel-glow: rgba(255, 229, 138, 0.8);
+  --wheel-tag-bg: rgba(255, 210, 63, 0.25);
+  --wheel-badge-inset: rgba(255, 210, 63, 0.25);
+  --wheel-shadow: 4px 4px 0 var(--outline-ink);
+
+  /* 유리질감 없이 두꺼운 잉크선 + 딱딱한 오프셋 그림자로, 종이 카드/8비트 UI
+     느낌을 낸다(참고 이미지의 노트북 페이지·스티커형 배지 스타일). */
+  --card-blur: 0px;
+  --card-shadow: 4px 4px 0 var(--outline-ink);
+  --chip-radius: var(--radius-sm);
+  --chip-border-width: 2px;
+  --chip-border-color: #4a2e2e;
+  --chip-shadow: 3px 3px 0 var(--outline-ink);
+  --outline-ink: #4a2e2e;
+}
+
+/* 참고 이미지의 체크무늬(플레이드) 배경 질감을 파스텔 핑크/옐로우/스카이블루
+   팔레트 위에 얹는다 — 기본 그라데이션은 유지하고 은은한 격자만 겹친다. */
+:root[data-theme="pixel"] .hero-surface {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.4) 0px,
+      rgba(255, 255, 255, 0.4) 18px,
+      transparent 18px,
+      transparent 36px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.25) 0px,
+      rgba(255, 255, 255, 0.25) 18px,
+      transparent 18px,
+      transparent 36px
+    ),
+    radial-gradient(circle at 18% -10%, color-mix(in srgb, var(--hero-glow-1) 38%, transparent), transparent 55%),
+    radial-gradient(circle at 92% 15%, color-mix(in srgb, var(--hero-glow-2) 28%, transparent), transparent 50%),
+    linear-gradient(160deg, var(--hero-bg-1) 0%, var(--hero-bg-2) 55%, var(--hero-bg-3) 100%);
+}
+
+/* ================= 테마: 귀여운 스타일 ================= */
+:root[data-theme="cute"] {
+  --hero-bg-1: #362c56;
+  --hero-bg-2: #4a3f6b;
+  --hero-bg-3: #5c4e82;
+  --hero-accent: #8fc1e3;
+  --hero-accent-2: #f4a6c6;
+
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-text: #fdf8ff;
+  --glass-muted: rgba(253, 248, 255, 0.72);
+
+  --events-bg: #fdf3f6;
+  --events-surface: #fffdf9;
+  --events-text: #5b4b5a;
+  --events-muted: #a896a0;
+  --events-border: #f3d9e0;
+
+  --radius-lg: 32px;
+  --radius-md: 24px;
+  --radius-sm: 18px;
+  --font-display: var(--font-cute);
+  --card-border-width: 1px;
+
+  --wheel-slice-1: #8fc1e3;
+  --wheel-slice-1-text: #362c56;
+  --wheel-slice-2: #f4a6c6;
+  --wheel-slice-2-text: #5b4b5a;
+  --wheel-slice-3: #c9b6f2;
+  --wheel-slice-3-text: #362c56;
+  --wheel-rim: #f4a6c6;
+  --wheel-rim-soft: #fbd2e4;
+  --wheel-rim-ink: #5b4b5a;
+  --wheel-rim-dark: #b15e85;
+  --wheel-ring: #8fc1e3;
+  --wheel-ring-text: #362c56;
+  --wheel-hover: #c9b6f2;
+  --wheel-glow: rgba(251, 210, 228, 0.8);
+  --wheel-tag-bg: rgba(244, 166, 198, 0.25);
+  --wheel-badge-inset: rgba(244, 166, 198, 0.25);
+  --wheel-shadow: 0 3px 14px rgba(91, 75, 90, 0.2);
+
+  /* 손그림 느낌의 얇은 선 + 거의 불투명한 카드(유리보다는 종이에 가까움),
+     그림자도 아주 옅게 — 참고 이미지의 라인아트 카드 스타일. */
+  --card-blur: 6px;
+  --card-shadow: 0 2px 10px rgba(91, 75, 90, 0.12);
+  --chip-radius: 999px;
+  --chip-border-width: 1px;
+  --chip-border-color: rgba(255, 255, 255, 0.65);
+  --chip-shadow: 0 1px 4px rgba(91, 75, 90, 0.15);
+  --outline-ink: #5b4b5a;
+}
+
+/* ================= 테마: 깔끔하고 부드럽게 ================= */
+:root[data-theme="soft"] {
+  --hero-bg-1: #232a34;
+  --hero-bg-2: #2b3440;
+  --hero-bg-3: #3c4859;
+  --hero-accent: #5eb6a8;
+  --hero-accent-2: #8fa3e8;
+
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-strong: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-text: #f4f6f8;
+  --glass-muted: rgba(244, 246, 248, 0.65);
+
+  --events-bg: #fafbfc;
+  --events-surface: #ffffff;
+  --events-text: #1e293b;
+  --events-muted: #64748b;
+  --events-border: #e2e8f0;
+
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --font-display: var(--font-soft);
+  --card-border-width: 1px;
+
+  --wheel-slice-1: #2b3440;
+  --wheel-slice-1-text: #f4f6f8;
+  --wheel-slice-2: #5eb6a8;
+  --wheel-slice-2-text: #16302b;
+  --wheel-slice-3: #8fa3e8;
+  --wheel-slice-3-text: #f4f6f8;
+  --wheel-rim: #5eb6a8;
+  --wheel-rim-soft: #8fd6c9;
+  --wheel-rim-ink: #16302b;
+  --wheel-rim-dark: #2f7a6d;
+  --wheel-ring: #2b3440;
+  --wheel-ring-text: #f4f6f8;
+  --wheel-hover: #8fa3e8;
+  --wheel-glow: rgba(143, 214, 201, 0.6);
+  --wheel-tag-bg: rgba(94, 182, 168, 0.2);
+  --wheel-badge-inset: rgba(94, 182, 168, 0.2);
+  --wheel-shadow: 0 18px 34px -14px rgba(30, 41, 59, 0.32);
+
+  /* 테두리 없이 그림자만으로 뜨는 느낌(elevation) + 더 짙은 블러 —
+     참고 이미지의 파스텔 그라데이션 위 프로스티드 글라스 검색창/카드 스타일. */
+  --card-blur: 24px;
+  --card-shadow: 0 16px 32px -12px rgba(30, 41, 59, 0.22);
+  --chip-radius: 999px;
+  --chip-border-width: 0px;
+  --chip-border-color: transparent;
+  --chip-shadow: 0 4px 10px rgba(30, 41, 59, 0.15);
+  --outline-ink: #1e293b;
+  --glass-border: transparent;
+}
+
+/* ================= 테마: 깔끔하고 잘 보이게 =================
+   라임 글로우가 검정 배경 위에서 초록빛 그라데이션처럼 보인다는 피드백을 반영해,
+   hero-surface의 색 얼룩만 꺼서 순수 검정 배경으로 만든다(라임 포인트 색 자체는
+   버튼·강조 요소에 그대로 남아 있음). */
+:root[data-theme="bold"] {
+  --hero-bg-1: #0a0a0a;
+  --hero-bg-2: #141414;
+  --hero-bg-3: #1c1c1c;
+  --hero-accent: #cfff04;
+  --hero-accent-2: #e4ff6b;
+  --hero-glow-1: transparent;
+  --hero-glow-2: transparent;
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(207, 255, 4, 0.14);
+  --glass-border: #cfff04;
+  --glass-text: #fafaf5;
+  --glass-muted: rgba(250, 250, 245, 0.75);
+
+  --events-bg: #faf7ed;
+  --events-surface: #ffffff;
+  --events-text: #0d0d0d;
+  --events-muted: #4b4b4b;
+  --events-border: #111111;
+
+  --radius-lg: 22px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --font-display: var(--font-bold-display);
+  --card-border-width: 2px;
+
+  --wheel-slice-1: #0d0d0d;
+  --wheel-slice-1-text: #fafaf5;
+  --wheel-slice-2: #cfff04;
+  --wheel-slice-2-text: #0d0d0d;
+  --wheel-slice-3: #4b4b4b;
+  --wheel-slice-3-text: #fafaf5;
+  --wheel-rim: #cfff04;
+  --wheel-rim-soft: #e4ff6b;
+  --wheel-rim-ink: #0d0d0d;
+  --wheel-rim-dark: #6b7a00;
+  --wheel-ring: #0d0d0d;
+  --wheel-ring-text: #fafaf5;
+  --wheel-hover: #cfff04;
+  --wheel-glow: rgba(228, 255, 107, 0.8);
+  --wheel-tag-bg: rgba(207, 255, 4, 0.25);
+  --wheel-badge-inset: rgba(207, 255, 4, 0.25);
+  --wheel-shadow: 3px 3px 0 var(--outline-ink);
+
+  /* 유리질감 없이 굵은 잉크선 + 살짝 어긋난 하드 그림자로 만화/스티커 카드
+     느낌을 낸다(참고 이미지의 굵은 검정 테두리 카드 스타일). */
+  --card-blur: 0px;
+  --card-shadow: 3px 3px 0 rgba(13, 13, 13, 0.9);
+  --chip-radius: var(--radius-sm);
+  --chip-border-width: 2px;
+  --chip-border-color: #0d0d0d;
+  --chip-shadow: 2px 2px 0 var(--outline-ink);
+  --outline-ink: #0d0d0d;
 }
