@@ -6,6 +6,10 @@ export type EventCategory =
   | "campusHiring"
   | "exchange";
 
+// 기존 카테고리(학사공지/공모전/취업 등)와는 완전히 독립적으로 작동하는 두 번째 축의
+// 필터. 예: 카테고리="공모전" + 분야="AI"를 동시에 선택하면 AI 관련 공모전만 남는다.
+export type FieldCategory = "design" | "ad" | "ai" | "startup" | "it";
+
 export interface SchoolEvent {
   id: string;
   category: EventCategory;
@@ -15,6 +19,9 @@ export interface SchoolEvent {
   summary: string;
   sourceUrl: string;
   kind?: "notice" | "period";
+  // 실시간 크롤링 데이터는 처음엔 비어 있고, useSchoolEvents가 제목/요약 키워드로
+  // 자동 추정해서 채워준다(lib/eventFields.ts). 로컬 샘플 데이터는 여기서 직접 지정.
+  fields?: FieldCategory[];
 }
 
 export interface CategoryMeta {
@@ -41,6 +48,22 @@ export const CATEGORY_ORDER: EventCategory[] = [
   "exchange",
 ];
 
+export interface FieldMeta {
+  label: string;
+  emoji: string;
+  color: string;
+}
+
+export const FIELD_CATEGORIES: Record<FieldCategory, FieldMeta> = {
+  design: { label: "디자인·미술", emoji: "🎨", color: "#E85D9C" },
+  ad: { label: "광고·홍보", emoji: "📣", color: "#FF9F1C" },
+  ai: { label: "AI", emoji: "🤖", color: "#6C5CE7" },
+  startup: { label: "창업", emoji: "🚀", color: "#00B894" },
+  it: { label: "IT", emoji: "💻", color: "#2D9CDB" },
+};
+
+export const FIELD_CATEGORY_ORDER: FieldCategory[] = ["design", "ad", "ai", "startup", "it"];
+
 // 학교 홈페이지에 학생 대상 채용정보 게시판(공식 목록형)이 없어 취업 카테고리만
 // 샘플 데이터로 대체한다(§9 제약사항).
 export const SCHOOL_EVENTS: SchoolEvent[] = [
@@ -63,6 +86,7 @@ export const SCHOOL_EVENTS: SchoolEvent[] = [
     summary: "채용 연계형 SW 역량테스트. 통과 시 서류 전형 면제 혜택.",
     sourceUrl: "https://www.samsungcareers.com",
     kind: "notice",
+    fields: ["it"],
   },
   {
     id: "career-sample-3",
@@ -93,5 +117,6 @@ export const SCHOOL_EVENTS: SchoolEvent[] = [
     summary: "부산 소재 IT 스타트업 20곳이 참여하는 연합 채용설명회 및 실무진 멘토링.",
     sourceUrl: "https://www.k-startup.go.kr",
     kind: "notice",
+    fields: ["it", "startup"],
   },
 ];

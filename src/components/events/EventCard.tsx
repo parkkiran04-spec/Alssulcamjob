@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORIES, type SchoolEvent } from "@/lib/events";
+import { CATEGORIES, FIELD_CATEGORIES, type SchoolEvent } from "@/lib/events";
 
 interface EventCardProps {
   event: SchoolEvent;
@@ -53,6 +53,23 @@ export default function EventCard({ event, favorited, onToggleFavorite }: EventC
 
       <h3 className="mt-3 text-base font-semibold text-[var(--events-text)]">{event.title}</h3>
       <p className="mt-1 text-sm text-[var(--events-muted)]">{event.summary}</p>
+
+      {event.fields && event.fields.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {event.fields.map((field) => {
+            const fmeta = FIELD_CATEGORIES[field];
+            return (
+              <span
+                key={field}
+                className="themedChip bg-transparent px-2 py-0.5 text-[10px] font-bold"
+                style={{ color: fmeta.color, borderColor: fmeta.color }}
+              >
+                {fmeta.emoji} {fmeta.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--events-muted)]">
         <span>

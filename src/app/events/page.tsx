@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import CategoryFilter from "@/components/events/CategoryFilter";
+import FieldFilter from "@/components/events/FieldFilter";
 import EventCard from "@/components/events/EventCard";
 import NotificationSettings from "@/components/events/NotificationSettings";
 import { useSchoolEvents } from "@/lib/useSchoolEvents";
 import { useSubscriptions } from "@/lib/subscriptions";
 import { useDeadlineReminders } from "@/lib/notifications";
-import type { EventCategory } from "@/lib/events";
+import type { EventCategory, FieldCategory } from "@/lib/events";
 
 type SortMode = "latest" | "deadline";
 
@@ -28,6 +29,7 @@ export default function EventsListPage() {
   useDeadlineReminders(events, favorites, subscribed);
 
   const [selected, setSelected] = useState<Set<EventCategory>>(new Set());
+  const [selectedField, setSelectedField] = useState<FieldCategory | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("deadline");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -35,6 +37,8 @@ export default function EventsListPage() {
   const filtered = useMemo(() => {
     let list = events;
     if (selected.size > 0) list = list.filter((e) => selected.has(e.category));
+    // 분야 필터는 카테고리 필터와 완전히 독립적으로 AND 결합된다.
+    if (selectedField) list = list.filter((e) => e.fields?.includes(selectedField));
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter((e) => e.title.toLowerCase().includes(q));
@@ -54,12 +58,12 @@ export default function EventsListPage() {
     }
 
     return list;
-  }, [events, selected, query, sort]);
+  }, [events, selected, selectedField, query, sort]);
 
   // 필터/검색/정렬이 바뀌면 다시 처음 페이지 분량만 보여줘요. useEffect 대신
   // 렌더링 중에 바로 조정하는 방식(React가 권장하는 "존재하던 상태를 입력값이
   // 바뀔 때 리셋하기" 패턴)을 써서 불필요한 추가 렌더링을 피해요.
-  const filterKey = `${[...selected].sort().join(",")}|${query}|${sort}`;
+  const filterKey = `${[...selected].sort().join(",")}|${selectedField ?? ""}|${query}|${sort}`;
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
@@ -84,8 +88,12 @@ export default function EventsListPage() {
         />
       </div>
 
-      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3">
         <CategoryFilter mode="single" selected={selected} onChange={setSelected} />
+        <FieldFilter selected={selectedField} onChange={setSelectedField} />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
         <div className="flex gap-2">
           <input
             type="search"
